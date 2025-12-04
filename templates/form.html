@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+    <meta charset="UTF-8">
+    <title>Oliebollen Bestelformulier</title>
+
+    <!-- Externe CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <h1>Oliebollen bestellen</h1>
+
+    <form method="POST">
+        <!-- Verborgen inputs voor prijzen (voor JavaScript) -->
+        <input type="hidden" id="price_single" value="{{ "%.2f"|format(prijs_single) }}">
+        <input type="hidden" id="price_discount" value="{{ "%.2f"|format(prijs_discount) }}">
+        <input type="hidden" id="discount_threshold" value="{{ discount_threshold }}">
+
+        <!-- CONTACTGEGEVENS -->
+        <h2>Contactgegevens</h2>
+
+        <div class="two-columns">
+            <div class="field-group">
+                <label>Voornaam</label><br>
+                <input type="text" name="voornaam" required
+                       value="{{ form_data.voornaam }}">
+            </div>
+            <div class="field-group">
+                <label>Achternaam</label><br>
+                <input type="text" name="achternaam" required
+                       value="{{ form_data.achternaam }}">
+            </div>
+        </div>
+
+        <div class="field-group">
+            <label>Email</label><br>
+            <input type="email" name="email"
+                   value="{{ form_data.email }}">
+        </div>
+
+        <!-- ADRES -->
+        <h2>Adres</h2>
+
+        <div class="field-group">
+            <label>Dorp</label><br>
+            <input type="text" name="dorp"
+                   value="{{ form_data.dorp }}">
+        </div>
+        <div class="field-group">
+            <label>Straat</label><br>
+            <input type="text" name="straat"
+                   value="{{ form_data.straat }}">
+        </div>
+        <div class="field-group">
+            <label>Huisnummer</label><br>
+            <input type="text" name="huisnummer"
+                   value="{{ form_data.huisnummer }}">
+        </div>
+
+        <!-- BESTELLING -->
+        <h2>Bestelling</h2>
+
+        <div class="field-group">
+            <label>Aantal oliebollen</label><br>
+            <input type="number" id="aantal" name="aantal" min="1" required
+                   value="{{ form_data.aantal }}">
+            <div class="price-info">
+                Prijsberekening:<br>
+                1 oliebol kost €{{ "%.2f"|format(prijs_single) }}.<br>
+                Bij {{ discount_threshold }} of meer oliebollen kost elke oliebol
+                €{{ "%.2f"|format(prijs_discount) }}.
+            </div>
+        </div>
+
+        <div class="field-group">
+            <label>Naturel of krenten</label>
+            <div class="options-inline">
+                <label>
+                    <input type="radio" name="smaak" value="naturel"
+                        {% if form_data.smaak == "naturel" %}checked{% endif %}>
+                    Naturel
+                </label>
+                <label>
+                    <input type="radio" name="smaak" value="krenten"
+                        {% if form_data.smaak == "krenten" %}checked{% endif %}>
+                    Met krenten
+                </label>
+            </div>
+        </div>
+
+        <div class="field-group">
+            <label>Bezorging</label>
+            <div class="options-inline">
+                {% for key, opt in delivery_options.items() %}
+                    <label>
+                        <input type="radio"
+                               name="bezorgoptie"
+                               value="{{ key }}"
+                               data-cost="{{ opt.cost }}"
+                            {% if form_data.bezorgoptie == key %}checked{% endif %}>
+                        {{ opt.label }}
+                    </label>
+                {% endfor %}
+            </div>
+            <div class="price-info">
+                Zelf afhalen is gratis.<br>
+                Bezorgen in Suwâld of Tytsjerk kost €1,00.<br>
+                Bezorgen in Tytsjerksteradiel kost €2,50.
+            </div>
+        </div>
+
+        <!-- ÉÉN blok met live prijsberekening -->
+        <div class="live-result" id="live-result">
+            <h3>Prijsberekening</h3>
+            <p id="live-text">
+                Vul het aantal in en kies een bezorgoptie om de prijs te zien.
+            </p>
+        </div>
+
+        <!-- Knop direct onder het blok -->
+        <button type="submit">Bestelling verzenden en betalen</button>
+    </form>
+
+    {% if error %}
+        <div class="error">
+            {{ error }}
+        </div>
+    {% endif %}
+
+    {% if totaal is not none %}
+        <!-- Alleen een korte bevestiging, zonder tweede prijsblok -->
+        <div class="result">
+            Bedankt! Je bestelling is opgeslagen in het systeem.
+        </div>
+    {% endif %}
+
+    <!-- JavaScript voor live prijsberekening -->
+    <script>
+        const PRICE_SINGLE = parseFloat(document.getElementById("price_single").value);
+        const PRICE_DISCOUNT = parseFloat(document.getElementById("price_discount").value);
+        const DISCOUNT_THRESHOLD = parseInt(document.getElementById("discount_threshold").value, 10);
+
+        const aantalInput = document.getElementById("aantal");
+        const bezorgRadios = document.querySelectorAll('input[name="bezorgoptie"]');
+        const liveText = document.getElementById("live-text");
+
+        function getSelectedDeliveryCost() {
+            const checked = document.querySelector('input[name="bezorgoptie"]:checked');
+            if (!checked) return 0;
+            return parseFloat(checked.dataset.cost || "0");
+        }
+
+        function updateLivePrice() {
+            const aantal = parseInt(aantalInput.value || "0", 10);
+            if (!aantal || aantal <= 0) {
+                liveText.textContent = "Vul een geldig aantal oliebollen in om de prijs te zien.";
+                return;
+            }
+
+            const bezorgkosten = getSelectedDeliveryCost();
+            const prijsPerStuk = aantal >= DISCOUNT_THRESHOLD ? PRICE_DISCOUNT : PRICE_SINGLE;
+            const subtotaal = aantal * prijsPerStuk;
+            const totaal = subtotaal + bezorgkosten;
+
+            liveText.innerHTML =
+                "Aantal oliebollen: <strong>" + aantal + "</strong><br>" +
+                "Prijs per stuk: <strong>€" + prijsPerStuk.toFixed(2) + "</strong><br>" +
+                "Subtotaal oliebollen: <strong>€" + subtotaal.toFixed(2) + "</strong><br>" +
+                "Bezorgkosten: <strong>€" + bezorgkosten.toFixed(2) + "</strong><br>" +
+                "Totaal te betalen: <strong>€" + totaal.toFixed(2) + "</strong>";
+        }
+
+        aantalInput.addEventListener("input", updateLivePrice);
+        bezorgRadios.forEach(r => r.addEventListener("change", updateLivePrice));
+
+        // bij laden meteen rekenen
+        updateLivePrice();
+    </script>
+</body>
+</html>
