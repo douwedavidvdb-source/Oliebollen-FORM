@@ -49,8 +49,11 @@
 
     <div class="field">
       <label for="aantal">Aantal oliebollen</label>
-      <input id="aantal" name="aantal" type="number" min="1" value="{{ form_data.aantal }}" required />
-      <p class="small-text">Prijs per stuk: €{{ prijs_single }}<br>Vanaf {{ discount_threshold }} stuks: €{{ prijs_discount }}</p>
+      <input id="aantal" name="aantal" type="number" min="1" value="{{ form_data.aantal or 1 }}" required />
+      <p class="small-text">
+        Prijs per stuk: €{{ prijs_single }}<br>
+        Vanaf {{ discount_threshold }} stuks: €{{ prijs_discount }}
+      </p>
     </div>
 
     <div class="field">
@@ -65,14 +68,30 @@
       <label for="bezorgoptie">Bezorging</label>
       <select name="bezorgoptie" id="bezorgoptie">
         {% for key, option in delivery_options.items() %}
-          <option value="{{ key }}" {% if form_data.bezorgoptie == key %}selected{% endif %}>{{ option.label }}</option>
+          <!-- LET OP: ik ga uit van option.kosten als bedrag -->
+          <option value="{{ key }}"
+                  data-kosten="{{ option.kosten }}"
+                  {% if form_data.bezorgoptie == key %}selected{% endif %}>
+            {{ option.label }}
+          </option>
         {% endfor %}
       </select>
     </div>
 
+    <!-- LIVE BEREKENING -->
+    <div class="summary" id="live-summary">
+      <h2>Live prijsberekening</h2>
+      <p>Aantal oliebollen: <span id="live-aantal">-</span></p>
+      <p>Smaak: <span id="live-smaak">-</span></p>
+      <p>Prijs per stuk: €<span id="live-prijs-per-stuk">-</span></p>
+      <p>Subtotaal: €<span id="live-subtotaal">-</span></p>
+      <p>Bezorgkosten: €<span id="live-bezorgkosten">-</span></p>
+      <p><strong>Totaal: €<span id="live-totaal">-</span></strong></p>
+    </div>
+
     {% if totaal is not none %}
       <div class="summary">
-        <h2>Prijsberekening</h2>
+        <h2>Prijsberekening (server)</h2>
         <p>Aantal oliebollen: {{ form_data.aantal }}</p>
         <p>Smaak: {{ form_data.smaak }}</p>
         <p>Prijs per stuk: €{{ prijs_per_stuk }}</p>
@@ -84,5 +103,66 @@
 
     <button type="submit">Bestelling plaatsen en betalen</button>
   </form>
+
+  <!-- JAVASCRIPT VOOR LIVE BEREKENING -->
+  <script>
+    (function () {
+      const aantalInput = document.getElementById('aantal');
+      const smaakSelect = document.getElementById('smaak');
+      const bezorgSelect = document.getElementById('bezorgoptie');
+
+      const liveAantal = document.getElementById('live-aantal');
+      const liveSmaak = document.getElementById('live-smaak');
+      const livePrijsPerStuk = document.getElementById('live-prijs-per-stuk');
+      const liveSubtotaal = document.getElementById('live-subtotaal');
+      const liveBezorgkosten = document.getElementById('live-bezorgkosten');
+      const liveTotaal = document.getElementById('live-totaal');
+
+      // Waarden uit de backend (veilig voor VS Code + Jinja)
+        const prijsSingle = parseFloat("{{ prijs_single|float }}");
+        const prijsDiscount = parseFloat("{{ prijs_discount|float }}");
+        const discountThreshold = parseInt("{{ discount_threshold|int }}", 10);
+
+
+      function formatEuro(bedrag) {
+        return bedrag.toFixed(2).replace('.', ',');
+      }
+
+      function bereken() {
+        let aantal = parseInt(aantalInput.value, 10);
+        if (isNaN(aantal) || aantal < 1) {
+          aantal = 1;
+        }
+
+        const smaak = smaakSelect.value;
+
+        // Bepaal prijs per stuk
+        const prijsPerStuk = aantal >= discountThreshold ? prijsDiscount : prijsSingle;
+
+        const subtotaal = aantal * prijsPerStuk;
+
+        // Bezorgkosten uit geselecteerde option (data-kosten)
+        const selectedOption = bezorgSelect.options[bezorgSelect.selectedIndex];
+        const bezorgkosten = parseFloat(selectedOption.dataset.kosten || '0');
+
+        const totaal = subtotaal + bezorgkosten;
+
+        // UI updaten
+        liveAantal.textContent = aantal;
+        liveSmaak.textContent = smaak;
+        livePrijsPerStuk.textContent = formatEuro(prijsPerStuk);
+        liveSubtotaal.textContent = formatEuro(subtotaal);
+        liveBezorgkosten.textContent = formatEuro(bezorgkosten);
+        liveTotaal.textContent = formatEuro(totaal);
+      }
+
+      aantalInput.addEventListener('input', bereken);
+      smaakSelect.addEventListener('change', bereken);
+      bezorgSelect.addEventListener('change', bereken);
+
+      // Eerste keer invullen bij laden
+      bereken();
+    })();
+  </script>
 </body>
 </html>
