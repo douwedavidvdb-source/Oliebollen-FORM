@@ -1,103 +1,227 @@
-body {
-    font-family: Arial, sans-serif;
-    max-width: 800px;
-    margin: 30px auto;
-    padding: 0 15px 40px;
-    line-height: 1.5;
+/* -------------------- */
+/* Basisinstellingen */
+/* -------------------- */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
 }
 
+body {
+  background-color: #f3f4f6;
+  font-family: 'Inter', sans-serif;
+  color: #1f2937;
+  padding: 24px;
+  line-height: 1.5;
+}
+
+/* -------------------- */
+/* Container / formulierkaart */
+/* -------------------- */
+.container,
+.order-form {
+  background: #ffffff;
+  border-radius: 16px;
+  max-width: 600px;
+  margin: 0 auto;
+  padding: 32px 24px;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.08);
+}
+
+/* -------------------- */
+/* Koppen */
+/* -------------------- */
 h1 {
-    text-align: center;
-    margin-bottom: 10px;
+  font-size: 1.8rem;
+  font-weight: 600;
+  text-align: center;
+  margin-bottom: 24px;
 }
 
 h2 {
-    margin-top: 30px;
-    border-bottom: 1px solid #ddd;
-    padding-bottom: 4px;
+  font-size: 1.25rem;
+  font-weight: 500;
+  margin-top: 32px;
+  margin-bottom: 12px;
+  border-bottom: 1px solid #e5e7eb;
+  padding-bottom: 6px;
 }
 
+/* -------------------- */
+/* Velden */
+/* -------------------- */
 form {
-    margin-top: 20px;
+  margin-top: 16px;
 }
 
-.field-group {
-    margin-bottom: 15px;
+.field {
+  margin-bottom: 18px;
 }
 
 label {
-    font-weight: 600;
+  display: block;
+  margin-bottom: 6px;
+  font-weight: 500;
+  font-size: 0.95rem;
 }
 
-input {
-    margin-top: 4px;
-    padding: 6px 8px;
-    font-size: 1em;
-    width: 100%;
-    max-width: 350px;
+input[type="text"],
+input[type="email"],
+input[type="number"],
+select {
+  width: 100%;
+  padding: 10px 14px;
+  font-size: 1rem;
+  border: 1px solid #d1d5db;
+  border-radius: 10px;
+  background-color: #f9fafb;
+  transition: border-color 0.2s, box-shadow 0.2s;
 }
 
-.two-columns {
-    display: flex;
-    gap: 20px;
-    flex-wrap: wrap;
+input:focus,
+select:focus {
+  outline: none;
+  border-color: #2563eb;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.2);
+  background-color: #fff;
 }
 
-.two-columns > div {
+/* -------------------- */
+/* Flexrijen voor naam/adres */
+/* -------------------- */
+.field-row {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+@media (min-width: 768px) {
+  .field-row {
+    flex-direction: row;
+  }
+  .field-row .field {
     flex: 1;
-    min-width: 230px;
+  }
 }
 
+/* -------------------- */
+/* Radiogroepen en checkboxes */
+/* -------------------- */
 .options-inline {
-    margin-top: 6px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-top: 8px;
 }
 
 .options-inline label {
-    font-weight: normal;
-    margin-right: 18px;
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 400;
+  font-size: 0.95rem;
 }
 
-button {
-    margin-top: 20px;
-    padding: 10px 18px;
-    font-size: 1em;
-    background-color: #1976d2;
-    border: none;
-    color: white;
-    border-radius: 4px;
-    cursor: pointer;
+input[type="radio"],
+input[type="checkbox"] {
+  accent-color: #2563eb;
+  cursor: pointer;
+}
+
+/* -------------------- */
+/* Prijs / samenvatting */
+/* -------------------- */
+.summary {
+  background-color: #f9fafb;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  padding: 16px 20px;
+  margin-top: 24px;
+  font-size: 1rem;
+}
+
+.summary p {
+  margin-bottom: 6px;
+}
+
+/* -------------------- */
+/* Foutmelding / succesmelding */
+/* -------------------- */
+.message.error {
+  background-color: #fee2e2;
+  border: 1px solid #fca5a5;
+  color: #b91c1c;
+  padding: 12px 16px;
+  border-radius: 10px;
+  margin-top: 16px;
+}
+
+.message.success {
+  background-color: #dcfce7;
+  border: 1px solid #86efac;
+  color: #166534;
+  padding: 12px 16px;
+  border-radius: 10px;
+  margin-top: 16px;
+}
+
+/* -------------------- */
+/* Kleine tekst / toelichting */
+/* -------------------- */
+.small-text {
+  font-size: 0.875rem;
+  color: #6b7280;
+  margin-top: 0.25rem;
+}
+
+/* -------------------- */
+/* Verzendknop */
+/* -------------------- */
+button,
+button[type="submit"] {
+  display: inline-block;
+  width: 100%;
+  padding: 12px 24px;
+  font-size: 1rem;
+  font-weight: 600;
+  font-family: 'Inter', sans-serif;
+  background-color: #2563eb;
+  color: #ffffff;
+  border: none;
+  border-radius: 999px;
+  cursor: pointer;
+  margin-top: 28px;
+  transition: background 0.2s, transform 0.1s;
 }
 
 button:hover {
-    background-color: #145ca5;
+  background-color: #1e40af;
 }
 
-.error {
-    margin-top: 15px;
-    padding: 10px;
-    background-color: #ffd6d6;
-    color: #900;
-    border-radius: 6px;
+button:active {
+  transform: scale(0.98);
 }
 
-.result,
-.live-result {
-    margin-top: 25px;
-    padding: 15px;
-    border-radius: 8px;
-    background-color: #f5f5f5;
-}
+/* -------------------- */
+/* Extra voor mobiel */
+/* -------------------- */
+@media (max-width: 480px) {
+  body {
+    padding: 16px;
+  }
 
-.result h3,
-.live-result h3 {
-    margin-top: 0;
-}
+  .container,
+  .order-form {
+    padding: 24px 18px;
+  }
 
-.price-info {
-    font-size: 0.95em;
-    color: #444;
-    margin-top: 5px;
+  h1 {
+    font-size: 1.6rem;
+  }
+
+  button {
+    font-size: 10.95rem;
+  }
 }

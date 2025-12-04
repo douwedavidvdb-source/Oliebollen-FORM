@@ -2,7 +2,7 @@ import os
 import csv
 from datetime import datetime
 
-from flask import Flask, render_template, request
+from flask import Flask, render_template, request, redirect
 
 app = Flask(__name__)
 
@@ -30,6 +30,7 @@ DELIVERY_OPTIONS = {
     },
 }
 
+PAYMENT_URL = "https://betaalverzoek.knab.nl/lA-5jc0ccokaCuSv"
 CSV_FILE = "bestellingen.csv"
 
 
@@ -148,6 +149,10 @@ def index():
                 "totaal": totaal,
             }
             save_to_csv(order_row)
+
+            # ✅ NA HET OPSLAAN: doorsturen naar Knab-betaallink
+            return redirect(PAYMENT_URL)
+
 
         except ValueError as e:
             error = str(e)

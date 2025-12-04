@@ -1,180 +1,88 @@
 <!DOCTYPE html>
 <html lang="nl">
 <head>
-    <meta charset="UTF-8">
-    <title>Oliebollen Bestelformulier</title>
-
-    <!-- Externe CSS -->
-    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bestelformulier</title>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700&family=Roboto:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
-    <h1>Oliebollen bestellen</h1>
-
-    <form method="POST">
-        <!-- Verborgen inputs voor prijzen (voor JavaScript) -->
-        <input type="hidden" id="price_single" value="{{ "%.2f"|format(prijs_single) }}">
-        <input type="hidden" id="price_discount" value="{{ "%.2f"|format(prijs_discount) }}">
-        <input type="hidden" id="discount_threshold" value="{{ discount_threshold }}">
-
-        <!-- CONTACTGEGEVENS -->
-        <h2>Contactgegevens</h2>
-
-        <div class="two-columns">
-            <div class="field-group">
-                <label>Voornaam</label><br>
-                <input type="text" name="voornaam" required
-                       value="{{ form_data.voornaam }}">
-            </div>
-            <div class="field-group">
-                <label>Achternaam</label><br>
-                <input type="text" name="achternaam" required
-                       value="{{ form_data.achternaam }}">
-            </div>
-        </div>
-
-        <div class="field-group">
-            <label>Email</label><br>
-            <input type="email" name="email"
-                   value="{{ form_data.email }}">
-        </div>
-
-        <!-- ADRES -->
-        <h2>Adres</h2>
-
-        <div class="field-group">
-            <label>Dorp</label><br>
-            <input type="text" name="dorp"
-                   value="{{ form_data.dorp }}">
-        </div>
-        <div class="field-group">
-            <label>Straat</label><br>
-            <input type="text" name="straat"
-                   value="{{ form_data.straat }}">
-        </div>
-        <div class="field-group">
-            <label>Huisnummer</label><br>
-            <input type="text" name="huisnummer"
-                   value="{{ form_data.huisnummer }}">
-        </div>
-
-        <!-- BESTELLING -->
-        <h2>Bestelling</h2>
-
-        <div class="field-group">
-            <label>Aantal oliebollen</label><br>
-            <input type="number" id="aantal" name="aantal" min="1" required
-                   value="{{ form_data.aantal }}">
-            <div class="price-info">
-                Prijsberekening:<br>
-                1 oliebol kost €{{ "%.2f"|format(prijs_single) }}.<br>
-                Bij {{ discount_threshold }} of meer oliebollen kost elke oliebol
-                €{{ "%.2f"|format(prijs_discount) }}.
-            </div>
-        </div>
-
-        <div class="field-group">
-            <label>Naturel of krenten</label>
-            <div class="options-inline">
-                <label>
-                    <input type="radio" name="smaak" value="naturel"
-                        {% if form_data.smaak == "naturel" %}checked{% endif %}>
-                    Naturel
-                </label>
-                <label>
-                    <input type="radio" name="smaak" value="krenten"
-                        {% if form_data.smaak == "krenten" %}checked{% endif %}>
-                    Met krenten
-                </label>
-            </div>
-        </div>
-
-        <div class="field-group">
-            <label>Bezorging</label>
-            <div class="options-inline">
-                {% for key, opt in delivery_options.items() %}
-                    <label>
-                        <input type="radio"
-                               name="bezorgoptie"
-                               value="{{ key }}"
-                               data-cost="{{ opt.cost }}"
-                            {% if form_data.bezorgoptie == key %}checked{% endif %}>
-                        {{ opt.label }}
-                    </label>
-                {% endfor %}
-            </div>
-            <div class="price-info">
-                Zelf afhalen is gratis.<br>
-                Bezorgen in Suwâld of Tytsjerk kost €1,00.<br>
-                Bezorgen in Tytsjerksteradiel kost €2,50.
-            </div>
-        </div>
-
-        <!-- ÉÉN blok met live prijsberekening -->
-        <div class="live-result" id="live-result">
-            <h3>Prijsberekening</h3>
-            <p id="live-text">
-                Vul het aantal in en kies een bezorgoptie om de prijs te zien.
-            </p>
-        </div>
-
-        <!-- Knop direct onder het blok -->
-        <button type="submit">Bestelling verzenden en betalen</button>
-    </form>
+  <form class="order-form" method="POST">
+    <h1>Bestelling</h1>
 
     {% if error %}
-        <div class="error">
-            {{ error }}
-        </div>
+      <div class="error-message">{{ error }}</div>
     {% endif %}
+
+    <div class="field-row">
+      <div class="field">
+        <label for="voornaam">Voornaam</label>
+        <input id="voornaam" name="voornaam" type="text" value="{{ form_data.voornaam }}" required />
+      </div>
+      <div class="field">
+        <label for="achternaam">Achternaam</label>
+        <input id="achternaam" name="achternaam" type="text" value="{{ form_data.achternaam }}" required />
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="email">E-mailadres</label>
+      <input id="email" name="email" type="email" value="{{ form_data.email }}" required />
+    </div>
+
+    <div class="field-row">
+      <div class="field">
+        <label for="straat">Straat</label>
+        <input id="straat" name="straat" type="text" value="{{ form_data.straat }}" required />
+      </div>
+      <div class="field">
+        <label for="huisnummer">Huisnummer</label>
+        <input id="huisnummer" name="huisnummer" type="text" value="{{ form_data.huisnummer }}" required />
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="dorp">Dorp</label>
+      <input id="dorp" name="dorp" type="text" value="{{ form_data.dorp }}" required />
+    </div>
+
+    <div class="field">
+      <label for="aantal">Aantal oliebollen</label>
+      <input id="aantal" name="aantal" type="number" min="1" value="{{ form_data.aantal }}" required />
+      <p class="small-text">Prijs per stuk: €{{ prijs_single }}<br>Vanaf {{ discount_threshold }} stuks: €{{ prijs_discount }}</p>
+    </div>
+
+    <div class="field">
+      <label>Smaak</label>
+      <select name="smaak" id="smaak">
+        <option value="naturel" {% if form_data.smaak == "naturel" %}selected{% endif %}>Naturel</option>
+        <option value="krenten" {% if form_data.smaak == "krenten" %}selected{% endif %}>Met krenten</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label for="bezorgoptie">Bezorging</label>
+      <select name="bezorgoptie" id="bezorgoptie">
+        {% for key, option in delivery_options.items() %}
+          <option value="{{ key }}" {% if form_data.bezorgoptie == key %}selected{% endif %}>{{ option.label }}</option>
+        {% endfor %}
+      </select>
+    </div>
 
     {% if totaal is not none %}
-        <!-- Alleen een korte bevestiging, zonder tweede prijsblok -->
-        <div class="result">
-            Bedankt! Je bestelling is opgeslagen in het systeem.
-        </div>
+      <div class="summary">
+        <h2>Prijsberekening</h2>
+        <p>Aantal oliebollen: {{ form_data.aantal }}</p>
+        <p>Smaak: {{ form_data.smaak }}</p>
+        <p>Prijs per stuk: €{{ prijs_per_stuk }}</p>
+        <p>Subtotaal: €{{ "%.2f"|format(oliebollen_subtotaal) }}</p>
+        <p>Bezorgkosten: €{{ "%.2f"|format(bezorgkosten) }}</p>
+        <p><strong>Totaal: €{{ "%.2f"|format(totaal) }}</strong></p>
+      </div>
     {% endif %}
 
-    <!-- JavaScript voor live prijsberekening -->
-    <script>
-        const PRICE_SINGLE = parseFloat(document.getElementById("price_single").value);
-        const PRICE_DISCOUNT = parseFloat(document.getElementById("price_discount").value);
-        const DISCOUNT_THRESHOLD = parseInt(document.getElementById("discount_threshold").value, 10);
-
-        const aantalInput = document.getElementById("aantal");
-        const bezorgRadios = document.querySelectorAll('input[name="bezorgoptie"]');
-        const liveText = document.getElementById("live-text");
-
-        function getSelectedDeliveryCost() {
-            const checked = document.querySelector('input[name="bezorgoptie"]:checked');
-            if (!checked) return 0;
-            return parseFloat(checked.dataset.cost || "0");
-        }
-
-        function updateLivePrice() {
-            const aantal = parseInt(aantalInput.value || "0", 10);
-            if (!aantal || aantal <= 0) {
-                liveText.textContent = "Vul een geldig aantal oliebollen in om de prijs te zien.";
-                return;
-            }
-
-            const bezorgkosten = getSelectedDeliveryCost();
-            const prijsPerStuk = aantal >= DISCOUNT_THRESHOLD ? PRICE_DISCOUNT : PRICE_SINGLE;
-            const subtotaal = aantal * prijsPerStuk;
-            const totaal = subtotaal + bezorgkosten;
-
-            liveText.innerHTML =
-                "Aantal oliebollen: <strong>" + aantal + "</strong><br>" +
-                "Prijs per stuk: <strong>€" + prijsPerStuk.toFixed(2) + "</strong><br>" +
-                "Subtotaal oliebollen: <strong>€" + subtotaal.toFixed(2) + "</strong><br>" +
-                "Bezorgkosten: <strong>€" + bezorgkosten.toFixed(2) + "</strong><br>" +
-                "Totaal te betalen: <strong>€" + totaal.toFixed(2) + "</strong>";
-        }
-
-        aantalInput.addEventListener("input", updateLivePrice);
-        bezorgRadios.forEach(r => r.addEventListener("change", updateLivePrice));
-
-        // bij laden meteen rekenen
-        updateLivePrice();
-    </script>
+    <button type="submit">Bestelling plaatsen en betalen</button>
+  </form>
 </body>
 </html>
